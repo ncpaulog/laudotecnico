@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laudo Técnico - Field Service TI</title>
+<style>
+/* ============================================================
+   VARIABLES & RESET
+   ============================================================ */
+:root {
+  --bg: #f0f2f5; --card: #fff; --dark: #0f172a; --primary: #1e3a8a;
+  --blue: #2563eb; --accent: #f59e0b; --red: #dc2626; --green: #16a34a;
+  --orange: #f59e0b; --text: #334155; --border: #e2e8f0; --muted: #64748b;
+  --sh: 0 2px 8px rgba(0,0,0,.07);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); font-size: 13px; line-height: 1.6; }
+button, input, select, textarea { font-family: inherit; }
+
+/* ============================================================
+   LAYOUT
+   ============================================================ */
+.wrap { max-width: 1080px; margin: 0 auto; padding: 20px 16px 100px; }
+
+/* STICKY HEADER */
+.stickybar { position: sticky; top: 0; z-index: 200; background: linear-gradient(135deg,#0f172a,#1e3a8a); border-bottom: 3px solid var(--accent); box-shadow: 0 4px 20px rgba(0,0,0,.2); }
+.hdr-inner { max-width: 1080px; margin: 0 auto; padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.hdr-left h1 { font-size: 17px; color: #93c5fd; font-weight: 800; letter-spacing: -.3px; }
+.hdr-left p { font-size: 11px; color: #64748b; margin-top: 1px; }
+.hdr-badges { display: flex; gap: 8px; flex-wrap: wrap; }
+.hdr-b { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.15); border-radius: 6px; padding: 5px 10px; font-size: 11px; color: #e2e8f0; display: flex; flex-direction: column; align-items: flex-end; }
+.hdr-b small { font-size: 9px; color: #64748b; text-transform: uppercase; letter-spacing: .5px; }
+
+/* QUICK NAV */
+.quicknav { position: sticky; top: 65px; z-index: 199; background: rgba(255,255,255,.95); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+.qn-inner { max-width: 1080px; margin: 0 auto; padding: 0 16px; display: flex; gap: 2px; overflow-x: auto; }
+.qn-inner::-webkit-scrollbar { height: 3px; }
+.qn-inner::-webkit-scrollbar-thumb { background: var(--blue); border-radius: 2px; }
+.qn-a { display: flex; align-items: center; gap: 5px; padding: 9px 12px; font-size: 11px; font-weight: 700; color: var(--muted); text-decoration: none; text-transform: uppercase; letter-spacing: .4px; border-bottom: 2px solid transparent; white-space: nowrap; transition: all .15s; }
+.qn-a:hover, .qn-a.done { color: var(--blue); border-bottom-color: var(--blue); }
+.qn-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--border); flex-shrink: 0; }
+.qn-a.done .qn-dot { background: var(--green); }
+
+/* PROGRESS */
+.prog-bar { background: var(--card); border: 1px solid var(--border); border-radius: 9px; padding: 10px 16px; margin: 16px 0; display: flex; align-items: center; gap: 12px; box-shadow: var(--sh); }
+.prog-bar label { font-size: 11px; font-weight: 700; color: var(--muted); white-space: nowrap; text-transform: uppercase; }
+.prog-track { flex: 1; height: 7px; background: #e2e8f0; border-radius: 4px; overflow: hidden; }
+.prog-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg,var(--blue),#60a5fa); transition: width .5s; }
+.prog-pct { font-size: 14px; font-weight: 900; color: var(--blue); min-width: 42px; text-align: right; }
+
+/* SECTIONS & CARDS */
+.sec { scroll-margin-top: 145px; margin-bottom: 24px; }
+.sec-hdr { font-size: 15px; font-weight: 900; color: var(--dark); margin-bottom: 16px; padding-bottom: 10px; border-bottom: 2px solid var(--blue); display: flex; align-items: center; gap: 10px; }
+.sec-hdr .ico { font-size: 18px; }
+.sec-hdr small { font-size: 11px; color: var(--muted); font-weight: 500; margin-left: auto; }
+
+.g2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 14px; margin-bottom: 14px; }
+.g3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-bottom: 14px; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 18px; box-shadow: var(--sh); }
+.card.t-blue { border-top: 3px solid var(--blue); }
+.card.t-red { border-top: 3px solid var(--red); }
+.card.t-orange { border-top: 3px solid var(--orange); }
+.card.t-green { border-top: 3px solid var(--green); }
+.card.t-gray { border-top: 3px solid #94a3b8; }
+
+.ctitle { font-size: 11px; font-weight: 800; color: var(--dark); text-transform: uppercase; letter-spacing: .6px; margin-bottom: 13px; padding-bottom: 9px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 7px; }
+.cico { width: 20px; height: 20px; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 12px; flex-shrink: 0; }
+.cico.b { background: #eff6ff; color: var(--blue); }
+.cico.r { background: #fef2f2; color: var(--red); }
+.cico.g { background: #f0fdf4; color: var(--green); }
+.cico.o { background: #fffbeb; color: var(--orange); }
+
+/* FIELDS */
+.fr { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 10px; }
+.f { display: flex; flex-direction: column; gap: 3px; }
+.f label { font-size: 10px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+.req .f label::after, .req label::after { content: " *"; color: var(--red); }
+.f input, .f select, .f textarea { border: 1.5px solid var(--border); border-radius: 6px; padding: 8px 10px; font-size: 13px; color: var(--dark); font-family: inherit; background: #fff; transition: border .2s, box-shadow .2s; width: 100%; }
+.f input:focus, .f select:focus, .f textarea:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37,99,235,.1); }
+.f textarea { resize: vertical; min-height: 72px; }
+.f .hint { font-size: 10px; color: var(--muted); }
+
+/* TYPE SELECTOR */
+.type-sel { display: flex; gap: 14px; margin-bottom: 16px; flex-wrap: wrap; }
+.type-card { flex: 1; min-width: 200px; border: 2.5px solid var(--border); border-radius: 12px; padding: 20px; cursor: pointer; background: var(--card); transition: all .2s; text-align: center; user-select: none; appearance: none; display: block; }
+.type-card:hover { border-color: var(--blue); background: #f8faff; transform: translateY(-2px); }
+.type-card.active { border-color: var(--blue); background: linear-gradient(135deg,#eff6ff,#f0f7ff); box-shadow: 0 0 0 3px rgba(37,99,235,.15); }
+.type-card .ti { font-size: 40px; margin-bottom: 8px; pointer-events: none; }
+.type-card .tn { font-size: 15px; font-weight: 800; color: var(--dark); pointer-events: none; }
+.type-card .ts { font-size: 11px; color: var(--muted); margin-top: 3px; pointer-events: none; }
+.type-card.active .tn { color: var(--blue); }
+
+/* CONDITIONAL & CHECKLIST */
+.for-micros, .for-telefonia { display: none; }
+.ckg { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 6px; margin-top: 8px; }
+.ci { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border: 1.5px solid var(--border); border-radius: 6px; cursor: pointer; transition: all .15s; user-select: none; position: relative; }
+.ci:hover { border-color: var(--blue); background: #f8faff; }
+/* Style logic applied via parent class when checkbox is checked */
+.ci:has(input:checked), .ci.ck { border-color: #bbf7d0; background: #f0fdf4; }
+.ci input[type=checkbox] { width: 14px; height: 14px; accent-color: var(--blue); flex-shrink: 0; cursor: pointer; }
+.ci label { cursor: pointer; font-size: 12px; font-weight: 500; line-height: 1.4; width: 100%; }
+
+/* STATUS BTNS */
+.stbtns { display: flex; gap: 9px; flex-wrap: wrap; margin-top: 10px; }
+.stb { padding: 10px 18px; border: 2px solid var(--border); border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: 700; transition: all .2s; user-select: none; display: flex; align-items: center; gap: 6px; background: #fff; color: var(--muted); appearance: none; }
+.stb:hover { transform: translateY(-1px); box-shadow: 0 4px 10px rgba(0,0,0,.1); }
+.stb.sg { border-color: var(--green); background: #f0fdf4; color: var(--green); }
+.stb.so { border-color: var(--orange); background: #fffbeb; color: #92400e; }
+.stb.sr { border-color: var(--red); background: #fef2f2; color: var(--red); }
+.stb.sb { border-color: var(--blue); background: #eff6ff; color: var(--blue); }
+.stb.sgr { border-color: #64748b; background: #f8fafc; color: #475569; }
+
+/* UPLOAD */
+.uparea { border: 2px dashed #cbd5e1; border-radius: 10px; padding: 24px; text-align: center; cursor: pointer; transition: all .2s; background: #fafafa; }
+.uparea:hover { border-color: var(--blue); background: #f0f7ff; }
+.uparea:hover .upico { transform: scale(1.1); }
+.upico { font-size: 34px; transition: transform .2s; }
+.uparea p { color: var(--muted); font-size: 12px; margin-top: 6px; }
+.uparea small { color: #94a3b8; font-size: 11px; }
+.flist { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+.fchip { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 6px; padding: 4px 10px; font-size: 11px; color: #1e40af; display: flex; align-items: center; gap: 5px; font-weight: 600; }
+.fchip .rm { cursor: pointer; color: #93c5fd; font-weight: 900; font-size: 14px; line-height: 1; background: none; border: none; padding: 0 4px; }
+.fchip .rm:hover { color: var(--red); }
+
+/* SIGNATURES */
+.sigwrap { border: 1.5px solid var(--border); border-radius: 8px; overflow: hidden; background: #fafafa; margin-top: 8px; }
+.sigcanvas { display: block; width: 100%; height: 100px; cursor: crosshair; touch-action: none; }
+.sigtools { display: flex; gap: 7px; padding: 6px 10px; border-top: 1px solid var(--border); background: #f8fafc; align-items: center; }
+.sigbtn { padding: 4px 11px; border: 1px solid var(--border); border-radius: 5px; cursor: pointer; font-size: 11px; font-weight: 700; background: #fff; color: var(--muted); transition: all .15s; }
+.sigbtn:hover { background: var(--blue); color: #fff; border-color: var(--blue); }
+.sigst { font-size: 10px; color: #94a3b8; margin-left: auto; }
+.sigst.ok { color: var(--green); font-weight: 700; }
+
+/* INFO BOX & TAGS */
+.ibox { background: #f0f9ff; border-left: 4px solid var(--blue); padding: 10px 14px; border-radius: 0 7px 7px 0; font-size: 12px; color: #0369a1; margin-bottom: 12px; }
+.tag { display: inline-flex; align-items: center; padding: 1px 7px; border-radius: 9px; font-size: 10px; font-weight: 700; letter-spacing: .3px; margin-left: 6px; }
+.tr { background: #fee2e2; color: #991b1b; }
+.to { background: #f1f5f9; color: #475569; }
+
+/* ACTION BAR */
+.actbar { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(255,255,255,.96); backdrop-filter: blur(10px); border-top: 1px solid var(--border); padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; z-index: 998; box-shadow: 0 -4px 20px rgba(0,0,0,.08); }
+.ab-info { font-size: 11px; color: var(--muted); font-weight: 600; }
+.ab-btns { display: flex; gap: 9px; }
+.btn { padding: 9px 18px; border-radius: 7px; font-weight: 700; font-size: 12px; cursor: pointer; border: none; transition: all .2s; display: flex; align-items: center; gap: 6px; }
+.bto { background: #fff; color: var(--blue); border: 2px solid var(--blue); }
+.bto:hover { background: #eff6ff; }
+.bts { background: var(--green); color: #fff; }
+.bts:hover { background: #15803d; }
+.btp { background: var(--blue); color: #fff; }
+.btp:hover { background: #1d4ed8; }
+.btr { background: #94a3b8; color: #fff; }
+.btr:hover { background: #64748b; }
+
+/* DIVIDER & STATUS LABEL */
+.div-sec { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
+#status-label { margin-top: 12px; font-size: 13px; font-weight: 700; color: var(--muted); }
+
+/* PRINT */
+@media print {
+  .stickybar, .quicknav, .prog-bar, .actbar, .sigtools, .fchip .rm { display: none !important; }
+  .sec { scroll-margin-top: 0; page-break-inside: avoid; margin-bottom: 10px; }
+  body { background: #fff; font-size: 12px; }
+  .wrap { max-width: 100%; padding: 0 12px; }
+  .card { box-shadow: none; border: 1px solid #ddd; break-inside: avoid; }
+  .for-micros, .for-telefonia { display: block !important; }
+  .type-sel { display: none !important; }
+  textarea { min-height: auto; resize: none; overflow: hidden; }
+}
+@media (max-width: 600px) {
+  .g2, .g3 { grid-template-columns: 1fr; }
+  .hdr-badges, .ab-info { display: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="stickybar">
+  <div class="hdr-inner">
+    <div class="hdr-left">
+      <h1>&#128196; Laudo Técnico &mdash; Field Service TI</h1>
+      <p>Registro Oficial de Atendimento &bull; V15 &bull; Padrão EUC Corporativo</p>
+    </div>
+    <div class="hdr-badges">
+      <div class="hdr-b"><small>Chamado</small><span id="hdr-cham">---</span></div>
+      <div class="hdr-b"><small>Técnico</small><span id="hdr-tec">---</span></div>
+      <div class="hdr-b"><small>Tipo</small><span id="hdr-tipo">---</span></div>
+      <div class="hdr-b"><small>Data</small><span id="hdr-data">---</span></div>
+    </div>
+  </div>
+</header>
+
+<nav class="quicknav">
+  <div class="qn-inner">
+    <a class="qn-a" href="#sec-usuario"><span class="qn-dot"></span>1. Usuário</a>
+    <a class="qn-a" href="#sec-equip"><span class="qn-dot"></span>2. Equipamento</a>
+    <a class="qn-a" href="#sec-problema"><span class="qn-dot"></span>3. Problema</a>
+    <a class="qn-a" href="#sec-diag"><span class="qn-dot"></span>4. Diagnóstico</a>
+    <a class="qn-a" href="#sec-acoes"><span class="qn-dot"></span>5. Ações</a>
+    <a class="qn-a" href="#sec-evidencias"><span class="qn-dot"></span>6. Evidências</a>
+    <a class="qn-a" href="#sec-resultado"><span class="qn-dot"></span>7. Resultado</a>
+    <a class="qn-a" href="#sec-assinaturas"><span class="qn-dot"></span>8. Assinaturas</a>
+  </div>
+</nav>
+
+<form id="laudoForm" class="wrap" onsubmit="event.preventDefault();">
+
+<div class="prog-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+  <label>Preenchimento</label>
+  <div class="prog-track"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+  <div class="prog-pct" id="prog-pct">0%</div>
+</div>
+
+<section class="sec" id="sec-usuario">
+  <div class="sec-hdr"><span class="ico">&#128100;</span>1. Identificação do Usuário<small>* Campos obrigatórios</small></div>
+  <div class="card t-blue">
+    <div class="ctitle"><div class="cico b">U</div>Dados do Solicitante</div>
+    <div class="fr">
+      <div class="f req" style="grid-column:span 2"><label for="u-nome">Nome Completo</label>
+        <input type="text" id="u-nome" name="u-nome" placeholder="Nome completo do usuário"></div>
+      <div class="f req"><label for="u-email">E-mail Corporativo</label>
+        <input type="email" id="u-email" name="u-email" placeholder="usuario@empresa.com.br"></div>
+      <div class="f"><label for="u-mat">Matrícula <span class="tag to">Opcional</span></label>
+        <input type="text" id="u-mat" name="u-mat" placeholder="Número de matrícula"></div>
+    </div>
+    <div class="fr">
+      <div class="f req"><label for="u-cargo">Cargo / Função</label>
+        <input type="text" id="u-cargo" name="u-cargo" placeholder="Ex.: Analista Financeiro"></div>
+      <div class="f req"><label for="u-setor">Setor / Departamento</label>
+        <input type="text" id="u-setor" name="u-setor" placeholder="Ex.: Financeiro"></div>
+      <div class="f req"><label for="u-unidade">Unidade de Trabalho</label>
+        <input type="text" id="u-unidade" name="u-unidade" placeholder="Ex.: Campus Centro"></div>
+    </div>
+    <div class="fr">
+      <div class="f req"><label for="u-gestor">E-mail do Gestor Responsável</label>
+        <input type="email" id="u-gestor" name="u-gestor" placeholder="gestor@empresa.com.br">
+        <span class="hint">Obrigatório para ciência e aprovação do gestor</span></div>
+      <div class="f req"><label for="u-chamado">Chamado ServiceNow (INC / RITM)</label>
+        <input type="text" id="u-chamado" name="u-chamado" placeholder="INC0012345" style="text-transform:uppercase">
+        <span class="hint">Formato: INC, RITM ou CHG + 7 dígitos</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="sec-equip">
+  <div class="sec-hdr"><span class="ico">&#128187;</span>2. Identificação do Equipamento</div>
+
+  <div class="card" style="margin-bottom:14px;border:2px solid var(--border)">
+    <div class="ctitle"><div class="cico b">T</div>Selecione o Tipo de Equipamento <span class="tag tr">Obrigatório</span></div>
+    <div class="type-sel">
+      <button type="button" class="type-card" id="tc-micros" data-type="micros">
+        <div class="ti">&#128187;</div>
+        <div class="tn">Notebook / Desktop</div>
+        <div class="ts">Workstation &bull; All-in-One &bull; Mini PC</div>
+      </button>
+      <button type="button" class="type-card" id="tc-tel" data-type="telefonia">
+        <div class="ti">&#128241;</div>
+        <div class="tn">Celular / Tablet</div>
+        <div class="ts">Smartphone &bull; iPhone &bull; iPad &bull; Android</div>
+      </button>
+    </div>
+    <input type="hidden" id="eq-tipo-base" name="eq-tipo-base">
+  </div>
+
+  <div class="g2">
+    <div class="card t-blue">
+      <div class="ctitle"><div class="cico b">I</div>Identificação</div>
+      <div class="fr">
+        <div class="f req"><label for="eq-subtipo">Subtipo</label>
+          <select id="eq-subtipo" name="eq-subtipo">
+            <option value="">Selecione o tipo primeiro...</option>
+          </select></div>
+        <div class="f req"><label for="eq-marca">Marca / Fabricante</label>
+          <input type="text" id="eq-marca" name="eq-marca" placeholder="Ex.: Dell, Apple, Samsung"></div>
+      </div>
+      <div class="fr">
+        <div class="f req" style="grid-column:span 2"><label for="eq-modelo">Modelo Completo</label>
+          <input type="text" id="eq-modelo" name="eq-modelo" placeholder="Ex.: Latitude 5540 / iPhone 16 Pro / Galaxy S24"></div>
+      </div>
+      <div class="fr">
+        <div class="f req"><label for="eq-serial">N. Série / Service Tag</label>
+          <input type="text" id="eq-serial" name="eq-serial" placeholder="Ex.: 8XY2F3" style="text-transform:uppercase">
+          <span class="hint">Etiqueta, BIOS ou Configurações > Sobre</span></div>
+        <div class="f"><label for="eq-pat">Número de Patrimônio</label>
+          <input type="text" id="eq-pat" name="eq-pat" placeholder="Etiqueta patrimonial"></div>
+      </div>
+      <div class="fr">
+        <div class="f req"><label for="eq-garantia">Status de Garantia</label>
+          <select id="eq-garantia" name="eq-garantia">
+            <option value="">Selecione...</option>
+            <option>Em Garantia</option>
+            <option>Garantia Expirada</option>
+            <option>Garantia Estendida</option>
+            <option>Em Garantia Fabricante</option>
+            <option>Não Verificado</option>
+          </select></div>
+        <div class="f"><label for="eq-garantia-dt">Validade da Garantia</label>
+          <input type="date" id="eq-garantia-dt" name="eq-garantia-dt"></div>
+      </div>
+    </div>
+
+    <div class="card t-blue for-micros">
+      <div class="ctitle"><div class="cico b">H</div>Hardware do Computador</div>
+      <div class="fr">
+        <div class="f req" style="grid-column:span 2"><label for="eq-cpu">Processador (CPU)</label>
+          <input type="text" id="eq-cpu" name="eq-cpu" placeholder="Ex.: Intel Core i5-1235U 1.30GHz"></div>
+      </div>
+      <div class="fr">
+        <div class="f req"><label for="eq-ram">Memória RAM</label>
+          <input type="text" id="eq-ram" name="eq-ram" placeholder="Ex.: 8 GB DDR4 3200MHz"></div>
+        <div class="f req"><label for="eq-disco">Armazenamento</label>
+          <input type="text" id="eq-disco" name="eq-disco" placeholder="Ex.: SSD NVMe 256 GB"></div>
+      </div>
+      <div class="fr">
+        <div class="f"><label for="eq-gpu">Placa de Vídeo (GPU)</label>
+          <input type="text" id="eq-gpu" name="eq-gpu" placeholder="Ex.: Intel Iris Xe"></div>
+        <div class="f"><label for="eq-so">Sistema Operacional</label>
+          <input type="text" id="eq-so" name="eq-so" placeholder="Ex.: Windows 11 Pro 24H2"></div>
+      </div>
+      <div class="fr">
+        <div class="f"><label for="eq-bios">Versão da BIOS / Firmware</label>
+          <input type="text" id="eq-bios" name="eq-bios" placeholder="Ex.: 1.28.0 - 12/2024"></div>
+        <div class="f"><label for="eq-dominio">Domínio / Workgroup</label>
+          <input type="text" id="eq-dominio" name="eq-dominio" placeholder="Ex.: corp.empresa.com.br"></div>
+      </div>
+    </div>
+
+    <div class="card t-blue for-telefonia">
+      <div class="ctitle"><div class="cico b">H</div>Dados do Aparelho</div>
+      <div class="fr">
+        <div class="f req"><label for="eq-imei1">IMEI 1</label>
+          <input type="text" id="eq-imei1" name="eq-imei1" placeholder="15 dígitos" maxlength="17">
+          <span class="hint">Disque *#06# para ver o IMEI</span></div>
+        <div class="f"><label for="eq-imei2">IMEI 2 (Dual SIM)</label>
+          <input type="text" id="eq-imei2" name="eq-imei2" placeholder="Se dual SIM" maxlength="17"></div>
+      </div>
+      <div class="fr">
+        <div class="f"><label for="eq-iccid">ICCID / Número do Chip</label>
+          <input type="text" id="eq-iccid" name="eq-iccid" placeholder="20 dígitos no SIM card"></div>
+        <div class="f"><label for="eq-operadora">Operadora</label>
+          <select id="eq-operadora" name="eq-operadora">
+            <option value="">Selecione...</option>
+            <option>Claro</option><option>Vivo</option><option>TIM</option><option>Oi</option>
+            <option>Algar</option><option>Sem Chip / Wi-Fi Only</option><option>Outra</option>
+          </select></div>
+      </div>
+      <div class="fr">
+        <div class="f"><label for="eq-numero">Número de Telefone</label>
+          <input type="text" id="eq-numero" name="eq-numero" placeholder="Ex.: (21) 9 9999-9999"></div>
+        <div class="f"><label for="eq-cor">Cor do Aparelho</label>
+          <input type="text" id="eq-cor" name="eq-cor" placeholder="Ex.: Preto, Branco Titânio"></div>
+      </div>
+      <div class="fr">
+        <div class="f req"><label for="eq-so-tel">Sistema Operacional</label>
+          <input type="text" id="eq-so-tel" name="eq-so-tel" placeholder="Ex.: iOS 18.3 / Android 15"></div>
+        <div class="f"><label for="eq-patch">Patch de Segurança</label>
+          <input type="text" id="eq-patch" name="eq-patch" placeholder="Ex.: 01/02/2026"></div>
+      </div>
+      <div class="fr">
+        <div class="f"><label for="eq-cap">Capacidade</label>
+          <input type="text" id="eq-cap" name="eq-cap" placeholder="Ex.: 128 GB"></div>
+        <div class="f"><label for="eq-bat">Saúde / Ciclos Bateria</label>
+          <input type="text" id="eq-bat" name="eq-bat" placeholder="Ex.: 87% / 312 ciclos"></div>
+      </div>
+      <div class="fr">
+        <div class="f"><label for="eq-mdm">MDM / Gerenciamento</label>
+          <select id="eq-mdm" name="eq-mdm">
+            <option value="">Selecione...</option>
+            <option>Intune - Enrolled</option><option>Intune - Not Enrolled</option>
+            <option>JAMF - Enrolled</option><option>Sem MDM</option><option>Outro</option>
+          </select></div>
+        <div class="f"><label for="eq-frp">iCloud Lock / FRP Status</label>
+          <select id="eq-frp" name="eq-frp">
+            <option value="">Selecione...</option>
+            <option>Livre (sem bloqueio)</option><option>Bloqueado - iCloud</option>
+            <option>Bloqueado - FRP (Google)</option><option>Não verificado</option>
+          </select></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="sec-problema">
+  <div class="sec-hdr"><span class="ico">&#9888;&#65039;</span>3. Descrição do Problema Reportado</div>
+  <div class="card t-orange" style="margin-bottom:14px">
+    <div class="ctitle"><div class="cico o">S</div>Sintoma Informado pelo Usuário <span class="tag tr">Obrigatório</span></div>
+    <div class="f">
+      <label for="p-sintoma">Descrição do Sintoma Principal</label>
+      <textarea id="p-sintoma" name="p-sintoma" style="min-height:85px" placeholder="Descreva exatamente o que o usuário relatou..."></textarea>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="card t-orange">
+      <div class="ctitle"><div class="cico o">C</div>Contexto e Frequência</div>
+      <div class="f"><label for="p-freq">Quando Ocorre / Frequência</label>
+        <textarea id="p-freq" name="p-freq" placeholder="Ex.: Diariamente a partir das 09h..."></textarea></div>
+      <div class="f" style="margin-top:10px"><label for="p-impacto">Impacto no Trabalho</label>
+        <textarea id="p-impacto" name="p-impacto" placeholder="Ex.: Impossibilita participação em reuniões..."></textarea></div>
+      <div class="f" style="margin-top:10px"><label for="p-data-inicio">Data de Início</label>
+        <input type="date" id="p-data-inicio" name="p-data-inicio"></div>
+    </div>
+    <div class="card t-orange">
+      <div class="ctitle"><div class="cico o">E</div>Erros e Ambiente</div>
+      <div class="f"><label for="p-erros">Mensagens de Erro</label>
+        <textarea id="p-erros" name="p-erros" placeholder="Ex.: Tela azul código 0x0000007E..."></textarea></div>
+      <div class="f" style="margin-top:10px"><label for="p-ambiente">Acesso / Ambiente</label>
+        <textarea id="p-ambiente" name="p-ambiente" placeholder="Ex.: VPN Cisco, Citrix Workspace..."></textarea></div>
+      <div class="f" style="margin-top:10px"><label for="p-historico">Histórico Anterior</label>
+        <textarea id="p-historico" name="p-historico" placeholder="Ex.: INC0011234 em 15/01/2026..." style="min-height:56px"></textarea></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="sec-diag">
+  <div class="sec-hdr"><span class="ico">&#128269;</span>4. Diagnóstico Técnico</div>
+  <div class="ibox">&#128161; Marque todos os itens verificados.</div>
+
+  <div class="card t-blue" style="margin-bottom:14px">
+    <div class="ctitle"><div class="cico b">F</div>Checagem Física</div>
+
+    <div class="for-micros">
+      <div style="font-size:11px;color:var(--muted);margin-bottom:6px;font-weight:700;text-transform:uppercase">Notebook / Desktop</div>
+      <div class="ckg">
+        <div class="ci"><input type="checkbox" id="cf_m1" name="cf_m1"><label for="cf_m1">Conectores sem danos</label></div>
+        <div class="ci"><input type="checkbox" id="cf_m2" name="cf_m2"><label for="cf_m2">Portas USB/HDMI OK</label></div>
+        <div class="ci"><input type="checkbox" id="cf_m3" name="cf_m3"><label for="cf_m3">Tela sem danos</label></div>
+        <div class="ci"><input type="checkbox" id="cf_m4" name="cf_m4"><label for="cf_m4">Teclado/Trackpad OK</label></div>
+        <div class="ci"><input type="checkbox" id="cf_m5" name="cf_m5"><label for="cf_m5">Limpeza interna</label></div>
+        <div class="ci"><input type="checkbox" id="cf_m6" name="cf_m6"><label for="cf_m6">Ventilação OK</label></div>
+        <div class="ci"><input type="checkbox" id="cf_m7" name="cf_m7"><label for="cf_m7">Gabinete íntegro</label></div>
+        <div class="ci"><input type="checkbox" id="cf_m8" name="cf_m8"><label for="cf_m8">Carregador OK</label></div>
+        <div class="ci"><input type="checkbox" id="cf_m9" name="cf_m9"><label for="cf_m9">Bateria sem inchaço</label></div>
+      </div>
+    </div>
+
+    <div class="for-telefonia">
+      <div style="font-size:11px;color:var(--muted);margin-bottom:6px;font-weight:700;text-transform:uppercase">Celular / Tablet</div>
+      <div class="ckg">
+        <div class="ci"><input type="checkbox" id="cf_t1" name="cf_t1"><label for="cf_t1">Tela sem danos</label></div>
+        <div class="ci"><input type="checkbox" id="cf_t2" name="cf_t2"><label for="cf_t2">Câmeras OK</label></div>
+        <div class="ci"><input type="checkbox" id="cf_t4" name="cf_t4"><label for="cf_t4">Alto-falante OK</label></div>
+        <div class="ci"><input type="checkbox" id="cf_t5" name="cf_t5"><label for="cf_t5">Microfone OK</label></div>
+        <div class="ci"><input type="checkbox" id="cf_t6" name="cf_t6"><label for="cf_t6">Conector de carga OK</label></div>
+        <div class="ci"><input type="checkbox" id="cf_t7" name="cf_t7"><label for="cf_t7">Botões físicos OK</label></div>
+        <div class="ci"><input type="checkbox" id="cf_t12" name="cf_t12"><label for="cf_t12">Sem danos externos</label></div>
+      </div>
+    </div>
+    <div class="f" style="margin-top:12px"><label for="obs-fisico">Observações da Checagem Física</label>
+      <textarea id="obs-fisico" name="obs-fisico" placeholder="Danos aparentes, estado de conservação..."></textarea></div>
+  </div>
+
+  <div class="g2">
+    <div class="card t-blue">
+      <div class="ctitle"><div class="cico b">H</div>Testes de Hardware</div>
+      <div class="for-micros">
+        <div class="ckg">
+          <div class="ci"><input type="checkbox" id="hw_m1" name="hw_m1"><label for="hw_m1">Teste de RAM</label></div>
+          <div class="ci"><input type="checkbox" id="hw_m2" name="hw_m2"><label for="hw_m2">SMART Disco</label></div>
+          <div class="ci"><input type="checkbox" id="hw_m3" name="hw_m3"><label for="hw_m3">Teste de CPU</label></div>
+          <div class="ci"><input type="checkbox" id="hw_m4" name="hw_m4"><label for="hw_m4">Temperatura OK</label></div>
+          <div class="ci"><input type="checkbox" id="hw_m5" name="hw_m5"><label for="hw_m5">Teste de Bateria</label></div>
+        </div>
+      </div>
+      <div class="for-telefonia">
+        <div class="ckg">
+          <div class="ci"><input type="checkbox" id="hw_t1" name="hw_t1"><label for="hw_t1">Teste de Bateria</label></div>
+          <div class="ci"><input type="checkbox" id="hw_t5" name="hw_t5"><label for="hw_t5">Touch Screen</label></div>
+          <div class="ci"><input type="checkbox" id="hw_t7" name="hw_t7"><label for="hw_t7">Teste de Wi-Fi</label></div>
+          <div class="ci"><input type="checkbox" id="hw_t8" name="hw_t8"><label for="hw_t8">Dados Móveis</label></div>
+        </div>
+      </div>
+      <div class="f" style="margin-top:12px"><label for="tools-hw">Ferramentas Utilizadas</label>
+        <input type="text" id="tools-hw" name="tools-hw" placeholder="Ex.: HWiNFO64, SupportAssist, 3uTools"></div>
+      <div class="f" style="margin-top:8px"><label for="obs-hw">Resultados Hardware</label>
+        <textarea id="obs-hw" name="obs-hw" placeholder="Ex.: SMART Status Caution..."></textarea></div>
+    </div>
+
+    <div class="card t-blue">
+      <div class="ctitle"><div class="cico b">S</div>Testes de Software</div>
+      <div class="for-micros">
+        <div class="ckg">
+          <div class="ci"><input type="checkbox" id="sw_m1" name="sw_m1"><label for="sw_m1">Drivers Atualizados</label></div>
+          <div class="ci"><input type="checkbox" id="sw_m2" name="sw_m2"><label for="sw_m2">Serviços Windows OK</label></div>
+          <div class="ci"><input type="checkbox" id="sw_m3" name="sw_m3"><label for="sw_m3">Event Viewer Verif.</label></div>
+          <div class="ci"><input type="checkbox" id="sw_m4" name="sw_m4"><label for="sw_m4">Antivírus OK</label></div>
+          <div class="ci"><input type="checkbox" id="sw_m7" name="sw_m7"><label for="sw_m7">Windows Update OK</label></div>
+        </div>
+      </div>
+      <div class="for-telefonia">
+        <div class="ckg">
+          <div class="ci"><input type="checkbox" id="sw_t1" name="sw_t1"><label for="sw_t1">SO Atualizado</label></div>
+          <div class="ci"><input type="checkbox" id="sw_t3" name="sw_t3"><label for="sw_t3">Intune Compliant</label></div>
+          <div class="ci"><input type="checkbox" id="sw_t6" name="sw_t6"><label for="sw_t6">Backup Verificado</label></div>
+        </div>
+      </div>
+      <div class="f" style="margin-top:12px"><label for="tools-sw">Ferramentas Utilizadas</label>
+        <input type="text" id="tools-sw" name="tools-sw" placeholder="Ex.: Process Monitor, Autoruns"></div>
+      <div class="f" style="margin-top:8px"><label for="obs-sw">Resultados Software</label>
+        <textarea id="obs-sw" name="obs-sw" placeholder="Ex.: Drivers desatualizados..."></textarea></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="sec-acoes">
+  <div class="sec-hdr"><span class="ico">&#128296;</span>5. Ações Executadas</div>
+  <div class="g2">
+    <div class="card t-green">
+      <div class="ctitle"><div class="cico g">C</div>Ações Corretivas</div>
+      <div class="ckg">
+        <div class="ci"><input type="checkbox" id="ac1" name="ac1"><label for="ac1">Substituição de Peça</label></div>
+        <div class="ci"><input type="checkbox" id="ac2" name="ac2"><label for="ac2">Atualização Driver/BIOS</label></div>
+        <div class="ci"><input type="checkbox" id="ac4" name="ac4"><label for="ac4">Reinstalação Software</label></div>
+        <div class="ci"><input type="checkbox" id="ac5" name="ac5"><label for="ac5">Formatação / Reimagem</label></div>
+      </div>
+      <div class="f" style="margin-top:14px"><label for="desc-corretiva">Detalhamento</label>
+        <textarea id="desc-corretiva" name="desc-corretiva" style="min-height:90px" placeholder="Detalhe cada ação realizada..."></textarea></div>
+    </div>
+    <div class="card t-orange">
+      <div class="ctitle"><div class="cico o">P</div>Ações Preventivas</div>
+      <div class="ckg">
+        <div class="ci"><input type="checkbox" id="ap1" name="ap1"><label for="ap1">Patches Aplicados</label></div>
+        <div class="ci"><input type="checkbox" id="ap4" name="ap4"><label for="ap4">Orientação ao Usuário</label></div>
+      </div>
+      <div class="f" style="margin-top:14px"><label for="desc-preventiva">Detalhamento</label>
+        <textarea id="desc-preventiva" name="desc-preventiva" style="min-height:90px" placeholder="Descreva ações preventivas..."></textarea></div>
+    </div>
+  </div>
+  <div class="card t-gray">
+    <div class="ctitle"><div class="cico" style="background:#f8fafc;color:#64748b">P</div>Padrões e SLA</div>
+    <div class="fr">
+      <div class="f"><label for="proc-padrao">Procedimentos</label>
+        <input type="text" id="proc-padrao" name="proc-padrao" placeholder="Ex.: Checklist EUC v3.2"></div>
+      <div class="f"><label for="proc-sla">SLA</label>
+        <select id="proc-sla" name="proc-sla">
+          <option value="">Selecione...</option>
+          <option>Dentro do SLA</option><option>Fora do SLA - Justificado</option>
+          <option>Fora do SLA - Sem Justificativa</option>
+        </select></div>
+      <div class="f"><label for="proc-tempo">Tempo Total</label>
+        <input type="text" id="proc-tempo" name="proc-tempo" placeholder="Ex.: 2h 15min"></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="sec-evidencias">
+  <div class="sec-hdr"><span class="ico">&#128247;</span>6. Evidências do Atendimento</div>
+  <div class="g2">
+    <div class="card t-blue">
+      <div class="ctitle"><div class="cico b">F</div>Fotos e Prints</div>
+      <div class="uparea" id="drop-zone" role="button" tabindex="0">
+        <div class="upico">&#128247;</div>
+        <p><b>Clique ou arraste arquivos aqui</b></p>
+        <small>PNG, JPG, PDF, TXT, LOG</small>
+        <input type="file" id="upl-ev" multiple accept="image/*,.pdf,.txt,.log,.zip" style="display:none">
+      </div>
+      <div class="flist" id="file-list"></div>
+    </div>
+    <div class="card t-blue">
+      <div class="ctitle"><div class="cico b">R</div>Resultados Técnicos</div>
+      <div class="f"><label for="ev-resultados">Resultados (Logs/Testes)</label>
+        <textarea id="ev-resultados" name="ev-resultados" style="min-height:115px" placeholder="Cole resultados de ferramentas..."></textarea></div>
+      <div class="f" style="margin-top:10px"><label for="ev-obs">Observações Adicionais</label>
+        <textarea id="ev-obs" name="ev-obs" placeholder="Informações complementares..."></textarea></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="sec-resultado">
+  <div class="sec-hdr"><span class="ico">&#9989;</span>7. Resultado e Conclusão</div>
+  <div class="card t-green" style="margin-bottom:14px">
+    <div class="ctitle"><div class="cico g">S</div>Situação Pós-Intervenção <span class="tag tr">Obrigatório</span></div>
+    <div class="stbtns">
+      <button type="button" class="stb" data-val="Totalmente Normalizado" data-cls="sg">&#9989; Totalmente Normalizado</button>
+      <button type="button" class="stb" data-val="Parcialmente Normalizado" data-cls="so">&#9888;&#65039; Parcialmente Normalizado</button>
+      <button type="button" class="stb" data-val="Não Normalizado" data-cls="sr">&#10060; Não Normalizado</button>
+      <button type="button" class="stb" data-val="Aguardando Peça/Aprovação" data-cls="sb">&#9203; Aguardando Peça/Aprovação</button>
+      <button type="button" class="stb" data-val="Equipamento para Descarte" data-cls="sgr">&#128465;&#65039; Para Descarte/Substituição</button>
+    </div>
+    <input type="hidden" id="status-final" name="status-final">
+    <div id="status-label">Nenhum status selecionado.</div>
+  </div>
+  <div class="g2">
+    <div class="card t-orange">
+      <div class="ctitle"><div class="cico o">R</div>Próximos Passos</div>
+      <div class="f"><label for="rec-curto">Curto Prazo</label>
+        <textarea id="rec-curto" name="rec-curto" placeholder="Ex.: Monitorar temperatura..."></textarea></div>
+      <div class="f" style="margin-top:10px"><label for="rec-medio">Médio Prazo</label>
+        <textarea id="rec-medio" name="rec-medio" placeholder="Ex.: Planejar upgrade..."></textarea></div>
+    </div>
+    <div class="card t-green">
+      <div class="ctitle"><div class="cico g">C</div>Conclusão Técnica <span class="tag tr">Obrigatório</span></div>
+      <div class="f"><label for="conclusao">Resumo Objetivo</label>
+        <textarea id="conclusao" name="conclusao" style="min-height:160px" placeholder="Resumo técnico objetivo: Causa, Ações, Status Final..."></textarea></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="sec-assinaturas">
+  <div class="sec-hdr"><span class="ico">&#9999;&#65039;</span>8. Assinaturas</div>
+  <div class="ibox">&#128274; As assinaturas digitais constituem o aceite formal.</div>
+
+  <div class="g3">
+    <div class="card t-blue">
+      <div class="ctitle"><div class="cico b">T</div>Técnico Responsável</div>
+      <div class="f req"><label for="sig-tec-nome">Nome Completo</label>
+        <input type="text" id="sig-tec-nome" name="sig-tec-nome" placeholder="Nome do técnico"></div>
+      <div class="f" style="margin-top:8px"><label for="sig-tec-mat">Matrícula</label>
+        <input type="text" id="sig-tec-mat" name="sig-tec-mat" placeholder="Matrícula"></div>
+      <div style="margin-top:10px;font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase;margin-bottom:4px">Assinatura Digital</div>
+      <div class="sigwrap">
+        <canvas class="sigcanvas" id="sig-tec" width="360" height="100"></canvas>
+        <div class="sigtools">
+          <button type="button" class="sigbtn" data-target="sig-tec">&#128465; Limpar</button>
+          <span class="sigst" id="sst-sig-tec">Assine acima</span>
+        </div>
+      </div>
+      <div class="f" style="margin-top:8px"><label for="sig-tec-dt">Data e Hora</label>
+        <input type="datetime-local" id="sig-tec-dt" name="sig-tec-dt"></div>
+    </div>
+
+    <div class="card t-orange">
+      <div class="ctitle"><div class="cico o">U</div>Usuário do Equipamento</div>
+      <div class="f"><label for="sig-usr-nome">Nome Confirmado</label>
+        <input type="text" id="sig-usr-nome" name="sig-usr-nome" placeholder="Nome do usuário"></div>
+      <div class="f" style="margin-top:8px"><label for="sig-usr-ok">Declaração</label>
+        <select id="sig-usr-ok" name="sig-usr-ok">
+          <option value="">Selecione...</option>
+          <option>Sim - Equipamento recebido conforme</option>
+          <option>Sim - Ciente das ações e aguardo pendências</option>
+          <option>Não - Com ressalvas</option>
+        </select></div>
+      <div style="margin-top:10px;font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase;margin-bottom:4px">Assinatura Digital</div>
+      <div class="sigwrap">
+        <canvas class="sigcanvas" id="sig-usr" width="360" height="100"></canvas>
+        <div class="sigtools">
+          <button type="button" class="sigbtn" data-target="sig-usr">&#128465; Limpar</button>
+          <span class="sigst" id="sst-sig-usr">Assine acima</span>
+        </div>
+      </div>
+      <div class="f" style="margin-top:8px"><label for="sig-usr-dt">Data e Hora</label>
+        <input type="datetime-local" id="sig-usr-dt" name="sig-usr-dt"></div>
+    </div>
+
+    <div class="card t-green">
+      <div class="ctitle"><div class="cico g">A</div>Coordenador</div>
+      <div class="f"><label for="sig-coord-nome">Nome do Coordenador</label>
+        <input type="text" id="sig-coord-nome" name="sig-coord-nome" placeholder="Nome do coordenador"></div>
+      <div class="f" style="margin-top:8px"><label for="sig-coord-status">Status</label>
+        <select id="sig-coord-status" name="sig-coord-status">
+          <option value="">Selecione...</option>
+          <option>Aprovado</option>
+          <option>Aprovado com Ressalvas</option>
+        </select></div>
+      <div style="margin-top:10px;font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase;margin-bottom:4px">Assinatura Digital</div>
+      <div class="sigwrap">
+        <canvas class="sigcanvas" id="sig-coord" width="360" height="100"></canvas>
+        <div class="sigtools">
+          <button type="button" class="sigbtn" data-target="sig-coord">&#128465; Limpar</button>
+          <span class="sigst" id="sst-sig-coord">Assine acima</span>
+        </div>
+      </div>
+      <div class="f" style="margin-top:8px"><label for="sig-coord-dt">Data e Hora</label>
+        <input type="datetime-local" id="sig-coord-dt" name="sig-coord-dt"></div>
+    </div>
+  </div>
+</section>
+
+</form>
+
+<div class="actbar">
+  <div class="ab-info" id="ab-info">Dados salvos automaticamente</div>
+  <div class="ab-btns">
+    <button type="button" class="btn btr" id="btn-limpar">&#128465; Limpar</button>
+    <button type="button" class="btn bto" id="btn-exportar">&#128190; Exportar JSON</button>
+    <button type="button" class="btn bts" id="btn-imprimir">&#9989; Validar e Gerar PDF</button>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// LOGIC & UTILS
+// ============================================================
+(function() {
+  const SK = 'laudo_v15_fs';
+  let TIPO = '';
+  
+  // Requirement mapping
+  const REQ_BASE = ['u-nome','u-email','u-cargo','u-setor','u-unidade','u-gestor','u-chamado',
+                    'eq-marca','eq-modelo','eq-serial','eq-garantia','p-sintoma',
+                    'status-final','conclusao','sig-tec-nome'];
+  const REQ_MICROS = ['eq-cpu','eq-ram','eq-disco'];
+  const REQ_TEL = ['eq-imei1','eq-so-tel'];
+
+  // DOM Elements
+  const form = document.getElementById('laudoForm');
+  const progressBar = document.getElementById('prog-fill');
+  const progressText = document.getElementById('prog-pct');
+
+  // ============================================================
+  // DEBOUNCE FUNCTION (Optimization)
+  // ============================================================
+  function debounce(func, wait) {
+    let timeout;
+    return function(...args) {
+      clearTimeout(timeout);
+      timeout = setTimeout(() => func.apply(this, args), wait);
+    };
+  }
+
+  // ============================================================
+  // UPDATE UI & SAVE
+  // ============================================================
+  function updateProgress() {
+    let req = [...REQ_BASE];
+    if (TIPO === 'micros') req.push(...REQ_MICROS);
+    if (TIPO === 'telefonia') req.push(...REQ_TEL);
+
+    const filled = req.filter(id => {
+      const el = document.getElementById(id);
+      return el && el.value && el.value.trim() !== '';
+    }).length;
+
+    const pct = TIPO ? Math.round((filled / req.length) * 100) : 0;
+    progressBar.style.width = pct + '%';
+    progressText.textContent = pct + '%';
+    
+    // Header updates
+    const ch = document.getElementById('u-chamado');
+    const tec = document.getElementById('sig-tec-nome');
+    if (ch) document.getElementById('hdr-cham').textContent = ch.value || '---';
+    if (tec) document.getElementById('hdr-tec').textContent = tec.value || '---';
+  }
+
+  const saveData = debounce(() => {
+    const data = {};
+    const formData = new FormData(form);
+    
+    // Collect standard inputs
+    for (let [key, value] of formData.entries()) {
+      data[key] = value;
+    }
+    // Collect Checkboxes manually (FormData only gets checked ones)
+    form.querySelectorAll('input[type="checkbox"]').forEach(el => {
+      data[el.id] = el.checked;
+    });
+
+    data['__tipo__'] = TIPO;
+    
+    try {
+      localStorage.setItem(SK, JSON.stringify(data));
+      const ab = document.getElementById('ab-info');
+      if (ab) ab.textContent = 'Salvo às ' + new Date().toLocaleTimeString('pt-BR');
+    } catch(e) { console.error('Storage error', e); }
+  }, 500);
+
+  function handleInput() {
+    updateProgress();
+    saveData();
+  }
+
+  // ============================================================
+  // EQUIPMENT TYPE SELECTION
+  // ============================================================
+  function setType(t) {
+    TIPO = t;
+    document.getElementById('eq-tipo-base').value = t;
+    
+    // Toggle active classes
+    document.getElementById('tc-micros').classList.toggle('active', t === 'micros');
+    document.getElementById('tc-tel').classList.toggle('active', t === 'telefonia');
+    document.getElementById('hdr-tipo').textContent = t === 'micros' ? 'Notebook/Desktop' : 'Celular/Tablet';
+
+    // Show/Hide sections
+    document.querySelectorAll('.for-micros').forEach(el => el.style.display = t === 'micros' ? 'block' : 'none');
+    document.querySelectorAll('.for-telefonia').forEach(el => el.style.display = t === 'telefonia' ? 'block' : 'none');
+
+    // Populate Subtype
+    const sub = document.getElementById('eq-subtipo');
+    sub.innerHTML = '<option value="">Selecione...</option>';
+    const opts = t === 'micros'
+      ? ['Notebook','Desktop','Workstation','All-in-One','Mini PC']
+      : ['Smartphone Android','iPhone','Tablet Android','iPad','Outro'];
+    opts.forEach(o => {
+      const opt = document.createElement('option');
+      opt.value = o; opt.textContent = o;
+      sub.appendChild(opt);
+    });
+
+    handleInput();
+  }
+
+  // ============================================================
+  // STATUS BUTTONS
+  // ============================================================
+  function setStatus(btn) {
+    document.querySelectorAll('.stb').forEach(b => b.className = 'stb'); // Reset classes
+    btn.classList.add(btn.dataset.cls);
+    
+    const val = btn.dataset.val;
+    document.getElementById('status-final').value = val;
+    
+    const icons = {'sg':'&#9989;','so':'&#9888;&#65039;','sr':'&#10060;','sb':'&#9203;','sgr':'&#128465;&#65039;'};
+    document.getElementById('status-label').innerHTML = `<b>Status:</b> ${icons[btn.dataset.cls]||''} ${val}`;
+    handleInput();
+  }
+
+  // ============================================================
+  // LOAD DATA
+  // ============================================================
+  function loadData() {
+    try {
+      const raw = localStorage.getItem(SK);
+      if (!raw) return;
+      const d = JSON.parse(raw);
+      
+      if (d['__tipo__']) setType(d['__tipo__']);
+
+      // Restore Inputs
+      Object.keys(d).forEach(k => {
+        if (k === '__tipo__') return;
+        const el = document.getElementById(k);
+        if (!el) return;
+
+        if (el.type === 'checkbox') {
+          el.checked = !!d[k];
+        } else {
+          el.value = d[k] || '';
+        }
+      });
+
+      // Restore Status Visuals
+      if (d['status-final']) {
+         const btn = document.querySelector(`.stb[data-val="${d['status-final']}"]`);
+         if(btn) setStatus(btn);
+      }
+
+      updateProgress();
+    } catch(e) {}
+  }
+
+  // ============================================================
+  // SIGNATURE CANVAS
+  // ============================================================
+  function initSig(id) {
+    const canvas = document.getElementById(id);
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    let drawing = false, lx = 0, ly = 0;
+
+    const getPos = (e) => {
+      const r = canvas.getBoundingClientRect();
+      const sx = canvas.width / r.width;
+      const sy = canvas.height / r.height;
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return { x: (clientX - r.left) * sx, y: (clientY - r.top) * sy };
+    };
+
+    const start = (e) => { drawing = true; const p = getPos(e); lx = p.x; ly = p.y; };
+    const move = (e) => {
+      if (!drawing) return;
+      const p = getPos(e);
+      ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(p.x, p.y);
+      ctx.strokeStyle = '#1e3a8a'; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.stroke();
+      lx = p.x; ly = p.y;
+      
+      const st = document.getElementById('sst-' + id);
+      if (st && st.textContent !== 'Assinado') {
+        st.textContent = 'Assinado'; st.className = 'sigst ok';
+      }
+    };
+    const stop = () => { drawing = false; };
+
+    canvas.addEventListener('mousedown', start);
+    canvas.addEventListener('mousemove', move);
+    canvas.addEventListener('mouseup', stop);
+    canvas.addEventListener('mouseleave', stop);
+    canvas.addEventListener('touchstart', (e) => { e.preventDefault(); start(e); }, {passive: false});
+    canvas.addEventListener('touchmove', (e) => { e.preventDefault(); move(e); }, {passive: false});
+    canvas.addEventListener('touchend', stop);
+  }
+
+  function clearSig(id) {
+    const c = document.getElementById(id);
+    if (c) c.getContext('2d').clearRect(0, 0, c.width, c.height);
+    const s = document.getElementById('sst-' + id);
+    if (s) { s.textContent = 'Assine acima'; s.className = 'sigst'; }
+  }
+
+  // ============================================================
+  // FILE UPLOAD
+  // ============================================================
+  function handleFiles(files) {
+    const list = document.getElementById('file-list');
+    Array.from(files).forEach(f => {
+      const chip = document.createElement('div');
+      chip.className = 'fchip';
+      const sz = f.size > 1048576 ? (f.size/1048576).toFixed(1)+'MB' : (f.size/1024).toFixed(0)+'KB';
+      chip.innerHTML = `&#128196; ${f.name} <small style="color:#93c5fd">(${sz})</small> <button type="button" class="rm" aria-label="Remover">&times;</button>`;
+      
+      chip.querySelector('.rm').addEventListener('click', () => chip.remove());
+      list.appendChild(chip);
+    });
+  }
+
+  // ============================================================
+  // EXPORT / CLEAR / VALIDATE
+  // ============================================================
+  function exportJSON() {
+    const data = JSON.parse(localStorage.getItem(SK) || '{}');
+    const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `laudo_${data['u-chamado']||'sem_chamado'}_${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+  }
+
+  function clearAll() {
+    if (!confirm('Limpar TODOS os dados? Ação irreversível.')) return;
+    localStorage.removeItem(SK);
+    location.reload();
+  }
+
+  function validateAndPrint() {
+    if (!TIPO) { alert('Selecione o tipo de equipamento (Seção 2).'); return; }
+    
+    let checks = [...REQ_BASE];
+    if (TIPO === 'micros') checks.push(...REQ_MICROS);
+    if (TIPO === 'telefonia') checks.push(...REQ_TEL);
+    
+    const errors = [];
+    checks.forEach(id => {
+      const el = document.getElementById(id);
+      if (!el || !el.value || !el.value.trim()) {
+        const lbl = document.querySelector(`label[for="${id}"]`);
+        errors.push(lbl ? lbl.textContent.replace('*','').trim() : id);
+      }
+    });
+
+    if (errors.length > 0) {
+      alert('Campos pendentes:\n\n' + errors.map(e => '• ' + e).join('\n'));
+      return;
+    }
+    window.print();
+  }
+
+  // ============================================================
+  // INITIALIZATION & EVENTS
+  // ============================================================
+  document.addEventListener('DOMContentLoaded', () => {
+    // Current Date in Headers
+    document.getElementById('hdr-data').textContent = new Date().toLocaleDateString('pt-BR');
+    
+    // Auto-fill date-time inputs if empty
+    const now = new Date();
+    const dtl = new Date(now.getTime() - (now.getTimezoneOffset() * 60000)).toISOString().slice(0, 16);
+    ['sig-tec-dt','sig-usr-dt','sig-coord-dt'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el && !el.value) el.value = dtl;
+    });
+
+    // Event Delegation for Form Inputs (Performance)
+    form.addEventListener('input', handleInput);
+    form.addEventListener('change', handleInput);
+    
+    // Type Selectors
+    document.getElementById('tc-micros').addEventListener('click', () => setType('micros'));
+    document.getElementById('tc-tel').addEventListener('click', () => setType('telefonia'));
+
+    // Status Buttons
+    document.querySelectorAll('.stb').forEach(btn => {
+      btn.addEventListener('click', (e) => setStatus(e.currentTarget));
+    });
+
+    // Signature Canvas
+    ['sig-tec','sig-usr','sig-coord'].forEach(id => initSig(id));
+    
+    // Clear Sig Buttons
+    document.querySelectorAll('.sigbtn').forEach(btn => {
+      btn.addEventListener('click', (e) => clearSig(e.currentTarget.dataset.target));
+    });
+
+    // Upload
+    const dropZone = document.getElementById('drop-zone');
+    const fileInput = document.getElementById('upl-ev');
+    
+    dropZone.addEventListener('click', () => fileInput.click());
+    dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.style.borderColor = 'var(--blue)'; });
+    dropZone.addEventListener('dragleave', () => dropZone.style.borderColor = '');
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.style.borderColor = '';
+      if(e.dataTransfer.files) handleFiles(e.dataTransfer.files);
+    });
+    fileInput.addEventListener('change', () => handleFiles(fileInput.files));
+
+    // Footer Buttons
+    document.getElementById('btn-limpar').addEventListener('click', clearAll);
+    document.getElementById('btn-exportar').addEventListener('click', exportJSON);
+    document.getElementById('btn-imprimir').addEventListener('click', validateAndPrint);
+
+    // Load saved data
+    loadData();
+  });
+
+})();
+</script>
+</body>
+</html>
